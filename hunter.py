@@ -363,9 +363,23 @@ def deploy_relay():
         tmp = os.path.join(RELAY_DIR, "config.json.tmp")
         json.dump(cfg, open(tmp, "w"), indent=1)
         os.replace(tmp, os.path.join(RELAY_DIR, "config.json"))
-        r = subprocess.run(["systemctl", "restart", "ur-relay"],
-                           capture_output=True, text=True, timeout=30)
-        log("relay repointed -> %s:%s (rc=%s)" % (u.hostname, u.port, r.returncode))
+        # the live relay runs on the HK box (WAWO, Alpine/OpenRC); push the
+        # new config over a dedicated key and restart the service there
+        key = os.path.join(BASE, "relay_key")
+        dest = "root@2.27.133.121"
+        r = subprocess.run(["scp", "-i", key, "-P", "22922",
+                            "-o", "StrictHostKeyChecking=accept-new",
+                            "-o", "ConnectTimeout=10",
+                            os.path.join(RELAY_DIR, "config.json"),
+                            dest + ":/root/ur-relay/config.json"],
+                           capture_output=True, text=True, timeout=40)
+        if r.returncode == 0:
+            r = subprocess.run(["ssh", "-i", key, "-p", "22922",
+                                "-o", "StrictHostKeyChecking=accept-new",
+                                "-o", "ConnectTimeout=10", dest,
+                                "rc-service ur-relay restart"],
+                               capture_output=True, text=True, timeout=40)
+        log("relay repointed (HK) -> %s:%s (rc=%s)" % (u.hostname, u.port, r.returncode))
     except Exception as e:
         log("relay deploy failed: %r" % e)
 
