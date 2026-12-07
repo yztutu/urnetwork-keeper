@@ -341,47 +341,11 @@ RELAY_AUTH = os.path.join(BASE, "relay_auth.txt")
 
 
 def deploy_relay():
-    """Point the fixed public relay (ur-relay.service, SOCKS5 :18890) at the
-    current keeper so the user's Surge line never has to change when the
-    URnetwork exit rotates. Best-effort: logs and never raises."""
-    try:
-        res = json.load(open(RESULT_F))
-        url = res.get("https_proxy_url")
-        if res.get("status") not in ("held", "verifying") or not url:
-            return
-        u = urllib.parse.urlparse(url)
-        user, pw = open(RELAY_AUTH).read().strip().split(":", 1)
-        cfg = {"log": {"level": "warn"},
-               "inbounds": [{"type": "socks", "tag": "in", "listen": "0.0.0.0",
-                             "listen_port": 18890,
-                             "users": [{"username": user, "password": pw}]}],
-               "outbounds": [{"type": "http", "tag": "ur", "server": u.hostname,
-                              "server_port": u.port,
-                              "tls": {"enabled": True, "server_name": u.hostname}}],
-               "route": {"final": "ur"}}
-        os.makedirs(RELAY_DIR, exist_ok=True)
-        tmp = os.path.join(RELAY_DIR, "config.json.tmp")
-        json.dump(cfg, open(tmp, "w"), indent=1)
-        os.replace(tmp, os.path.join(RELAY_DIR, "config.json"))
-        # the live relay runs on the HK box (WAWO, Alpine/OpenRC); push the
-        # new config over a dedicated key and restart the service there
-        key = os.path.join(BASE, "relay_key")
-        dest = "root@2.27.133.121"
-        r = subprocess.run(["scp", "-i", key, "-P", "22922",
-                            "-o", "StrictHostKeyChecking=accept-new",
-                            "-o", "ConnectTimeout=10",
-                            os.path.join(RELAY_DIR, "config.json"),
-                            dest + ":/root/ur-relay/config.json"],
-                           capture_output=True, text=True, timeout=40)
-        if r.returncode == 0:
-            r = subprocess.run(["ssh", "-i", key, "-p", "22922",
-                                "-o", "StrictHostKeyChecking=accept-new",
-                                "-o", "ConnectTimeout=10", dest,
-                                "rc-service ur-relay restart"],
-                               capture_output=True, text=True, timeout=40)
-        log("relay repointed (HK) -> %s:%s (rc=%s)" % (u.hostname, u.port, r.returncode))
-    except Exception as e:
-        log("relay deploy failed: %r" % e)
+    """Retired 2026-12-07: the user dropped the relay path ("别中转了，
+    太卡了") and later moved the hunter to San Jose. The keeper line is
+    published to GitHub (current-line.txt + README) by an external
+    publisher instead. Kept as a no-op so call sites stay simple."""
+    return
 
 
 def monitor(keeper):
