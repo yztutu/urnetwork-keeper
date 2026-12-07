@@ -1,0 +1,47 @@
+# urnetwork-keeper
+
+Automated clean-residential-exit keeper for URnetwork (BringYour, ur.io) free plan.
+
+## What it does
+
+`hunter.py` runs 24/7 on a small always-on server and:
+
+1. Draws hosted proxies in South Korea via the URnetwork API (free plan
+   holds only 1 active proxy, so draws are serial).
+2. Judges each exit in seconds: residential evidence required (known
+   residential ISP brand or registry ISP classification), no
+   datacenter/hosting flags, fraud score <= 10 when measurable. Junk IPs
+   are cached so repeats are rejected after a single test.
+3. A candidate must pass exit tests spread across a 10-minute window
+   before it is held (flapping exits fail here, not later).
+4. Held keepers are monitored every 15 minutes with cumulative strikes;
+   3 strikes = lost, and the hunt resumes automatically.
+
+## The fixed relay (why the user never edits Surge again)
+
+URnetwork hosted-proxy URLs change every time the exit rotates, which
+used to mean editing the Surge line by hand each time. Instead, a second
+sing-box instance (`ur-relay.service`) exposes ONE fixed SOCKS5 endpoint
+(public port 18890, username/password auth). Its outbound points at the
+current keeper's HTTPS proxy URL. Whenever a new keeper is held,
+`deploy_relay()` in the hunter regenerates the relay config and restarts
+the service. The client line is therefore permanent:
+
+    UR-KR = socks5, <relay-host>, 18890, <user>, <password>
+
+## Files
+
+- `hunter.py` — the hunter/monitor/relay-deployer (single file, stdlib only)
+- `ur-relay.service` — systemd unit for the fixed relay
+- Secrets are NOT in this repo: `apikey.txt` (URnetwork API key) and
+  `relay_auth.txt` (`user:password` for the SOCKS5 endpoint) live only on
+  the server, next to the script. Runtime state (`state.json`,
+  `result.json`, `ledger.tsv`) is likewise server-local.
+
+## Run
+
+    cp hunter.py /root/tools/urnetwork/ && cd /root/tools/urnetwork
+    echo <api-key> > apikey.txt && chmod 600 apikey.txt
+    echo "user:<strong-password>" > relay_auth.txt && chmod 600 relay_auth.txt
+    nohup python3 hunter.py >> hunter.log 2>&1 &
+    cp ur-relay.service /etc/systemd/system/ && systemctl enable --now ur-relay
