@@ -45,3 +45,9 @@ the service. The client line is therefore permanent:
     echo "user:<strong-password>" > relay_auth.txt && chmod 600 relay_auth.txt
     nohup python3 hunter.py >> hunter.log 2>&1 &
     cp ur-relay.service /etc/systemd/system/ && systemctl enable --now ur-relay
+
+## 当前可用线路
+
+`current-line.txt` 由程序每 5 分钟自动维护：里面第一行就是当前能用的 Surge 线路，出口一换它自己更新，复制粘贴即可。
+
+注：中转方案（ur-relay）已于 2026-12-07 停用，太绕太慢；现在只发直连行。
