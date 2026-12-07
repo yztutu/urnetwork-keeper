@@ -1,0 +1,10 @@
+[Unit]
+Description=URnetwork fixed relay (chains to current KR keeper)
+After=network.target
+[Service]
+ExecStart=/usr/bin/sing-box run -c /root/tools/urnetwork/relay/config.json
+Restart=always
+RestartSec=3
+User=root
+[Install]
+WantedBy=multi-user.target
