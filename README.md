@@ -1,5 +1,16 @@
 # urnetwork-keeper
 
+<!-- UR-LINE-START -->
+## 当前可用线路（自动更新，复制第一行即可）
+
+```
+UR-韩国家宽 = https, 06h4tbvpiurpgb1jn2tpm705sn4cror7oa12te8gbtkphr78p7trguelb0.by-us-fmt-5-edge-4.bringyour.com, 7161
+```
+
+出口 IP：121.133.174.42（Korea Telecom，欺诈分 4） · 落地时间：?
+<!-- UR-LINE-END -->
+
+
 Automated clean-residential-exit keeper for URnetwork (BringYour, ur.io) free plan.
 
 ## What it does
