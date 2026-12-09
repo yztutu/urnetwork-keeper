@@ -7,7 +7,7 @@
 UR-韩国家宽 = https, 06h5hr3q6vk3oce8a9obrua40t95a00bop5ihi77hcut968tu12tbn1j0k.by-us-fmt-5-edge-1.bringyour.com, 7173
 ```
 
-出口 IP：125.136.67.224（Korea Telecom，欺诈分 4） · 落地时间：2026-12-09 04:00:31
+出口 IP：125.136.67.224（Korea Telecom，欺诈分 4） · 落地时间（北京）：2026-12-09 12:00:31
 <!-- UR-LINE-END -->
 
 
