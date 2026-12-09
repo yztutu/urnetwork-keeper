@@ -4,10 +4,10 @@
 ## 当前可用线路（自动更新，复制第一行即可）
 
 ```
-UR-韩国家宽 = https, 06h4tbvpiurpgb1jn2tpm705sn4cror7oa12te8gbtkphr78p7trguelb0.by-us-fmt-5-edge-4.bringyour.com, 7161
+UR-韩国家宽 = https, 06h5hr3q6vk3oce8a9obrua40t95a00bop5ihi77hcut968tu12tbn1j0k.by-us-fmt-5-edge-1.bringyour.com, 7173
 ```
 
-出口 IP：121.133.174.42（Korea Telecom，欺诈分 4） · 落地时间：2026-12-07 12:18:19
+出口 IP：125.136.67.224（Korea Telecom，欺诈分 4） · 落地时间：2026-12-09 04:00:31
 <!-- UR-LINE-END -->
 
 
